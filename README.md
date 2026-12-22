@@ -14,6 +14,45 @@ train 3 candidates -> MLflow tracking + registry -> promotion gate -> "champion"
 
 The model itself is deliberately boring: the Wisconsin breast-cancer data that ships with scikit-learn (569 rows, 10 features), so the project runs offline in seconds. The point is the lifecycle.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    data["data.py<br/>sklearn breast-cancer data,<br/>split, drift simulator"]
+    train["train.py<br/>candidates, validation AUC,<br/>promotion gate"]
+    store["store.py<br/>MLflow client, champion alias"]
+    subgraph mlflowstore["MLflow store (MLOPS_STORE, default mlruns)"]
+        db[("mlflow.db<br/>runs and registry")]
+        art[("artifacts<br/>model, train.csv, reference.csv")]
+    end
+    api["serve.py<br/>FastAPI: /predict /drift /model /reload /health"]
+    log[("requests.jsonl<br/>request log")]
+    drift["drift.py<br/>PSI + KS, decision rule"]
+    retrain["retrain.py<br/>monitor_and_retrain"]
+    client["API client"]
+    data --> train
+    train -->|"log runs, register model"| store
+    store --> db
+    store --> art
+    train -->|"promote if it beats champion"| store
+    client -->|"POST /predict"| api
+    api -->|"append"| log
+    api -->|"load champion and reference"| store
+    log --> drift
+    art -->|"reference data"| drift
+    api -->|"GET /drift"| drift
+    log --> retrain
+    drift --> retrain
+    retrain -->|"retrain on recent labelled rows"| train
+    store -.->|"POST /reload"| api
+```
+
+- **Data and drift simulation:** `src/mlops/data.py` (`load_frame`, `split`, `recalibrate`).
+- **Training, registration and promotion gate:** `src/mlops/train.py` (`train_and_register`), with MLflow access and the `champion` alias in `src/mlops/store.py`.
+- **Serving and request log:** `src/mlops/serve.py` (`create_app`, `read_log`), writing `requests.jsonl` inside the store folder.
+- **Monitoring and retraining:** `src/mlops/drift.py` (`psi`, `check`) and `src/mlops/retrain.py` (`monitor_and_retrain`); `src/mlops/demo.py` runs the whole loop and `detector_eval.py` evaluates the detector.
+- **Packaging and CI:** `Dockerfile` (trains if the volume is empty, then serves on port 8000) and `.github/workflows/ci.yml`.
+
 ## What is real and what is simulated
 
 - **Real:** the training, the MLflow experiment and registry, the champion alias, the API, the request log, the drift statistics, the retrain and the promotion gate. Everything below is produced by code in this repo (`results/`).
