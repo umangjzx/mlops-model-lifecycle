@@ -1,0 +1,6 @@
+.venv
+.git
+mlruns
+demo_run
+tests
+__pycache__

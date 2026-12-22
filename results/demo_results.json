@@ -1,0 +1,83 @@
+{
+  "seed": 0,
+  "severity": 1.0,
+  "n_traffic": 114,
+  "v1": {
+    "algorithm": "logistic",
+    "val_auc": 0.9787
+  },
+  "clean_traffic_v1": {
+    "accuracy": 0.9298,
+    "auc": 0.9878
+  },
+  "drift_on_clean_traffic": {
+    "status": "ok",
+    "drifted_share": 0.0
+  },
+  "shifted_traffic_v1": {
+    "accuracy": 0.5789,
+    "auc": 0.9894
+  },
+  "drift_on_shifted_traffic": {
+    "status": "drift",
+    "drifted_share": 0.3,
+    "psi": {
+      "mean radius": 4.3352,
+      "mean texture": 0.0517,
+      "mean perimeter": 4.2915,
+      "mean area": 0.8792,
+      "mean smoothness": 0.1496,
+      "mean compactness": 0.1125,
+      "mean concavity": 0.187,
+      "mean concave points": 0.1613,
+      "mean symmetry": 0.0831,
+      "mean fractal dimension": 0.1169
+    }
+  },
+  "retrain": {
+    "retrained": true,
+    "promoted": true,
+    "detail": "beats champion v1 on this validation set (0.9879 vs 0.9728)"
+  },
+  "serving_after_reload": "2",
+  "shifted_traffic_v2": {
+    "accuracy": 0.9123,
+    "auc": 0.9853
+  },
+  "drift_after_retrain": {
+    "status": "ok",
+    "drifted_share": 0.0
+  },
+  "quiet_period_loop": {
+    "retrained": false,
+    "drift_status": "ok",
+    "detail": "no retrain: drift status is ok"
+  },
+  "gate_check": {
+    "promoted": false,
+    "reason": "did not beat champion v2 (0.9787 vs 0.9866, need +0.0)"
+  },
+  "registry": [
+    {
+      "version": "1",
+      "champion": false,
+      "algorithm": "logistic",
+      "val_auc": 0.9787094660989191,
+      "reason": "first model: no champion yet"
+    },
+    {
+      "version": "2",
+      "champion": true,
+      "algorithm": "gradient_boosting",
+      "val_auc": 0.9879349046015713,
+      "reason": "beats champion v1 on this validation set (0.9879 vs 0.9728)"
+    },
+    {
+      "version": "3",
+      "champion": false,
+      "algorithm": "logistic",
+      "val_auc": 0.9787094660989191,
+      "reason": "did not beat champion v2 (0.9787 vs 0.9866, need +0.0)"
+    }
+  ]
+}
